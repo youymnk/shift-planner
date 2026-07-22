@@ -1,0 +1,935 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>アパレル店舗シフト作成</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #1f2933;
+      --muted: #667085;
+      --line: #d9e2ec;
+      --panel: #ffffff;
+      --page: #f4f7f9;
+      --accent: #0f766e;
+      --accent-soft: #d9f3ef;
+      --warn: #b54708;
+      --warn-soft: #fff4d6;
+      --bad: #b42318;
+      --bad-soft: #ffe4e0;
+      --good: #087443;
+      --shadow: 0 12px 30px rgba(31, 41, 51, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background: var(--page);
+      line-height: 1.45;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 320px minmax(0, 1fr);
+    }
+
+    aside {
+      background: #102a43;
+      color: white;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 24px;
+      line-height: 1.2;
+      letter-spacing: 0;
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 18px;
+      letter-spacing: 0;
+    }
+
+    h3 {
+      margin: 0 0 10px;
+      font-size: 15px;
+      letter-spacing: 0;
+    }
+
+    .shop-info {
+      display: grid;
+      gap: 10px;
+      color: #d9e2ec;
+      font-size: 14px;
+    }
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      padding-bottom: 8px;
+    }
+
+    .info-row strong {
+      color: white;
+      font-weight: 650;
+      text-align: right;
+    }
+
+    main {
+      padding: 24px;
+      display: grid;
+      gap: 18px;
+      align-content: start;
+    }
+
+    .toolbar,
+    .panel,
+    .summary {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+    }
+
+    .toolbar {
+      border-radius: 8px;
+      padding: 14px;
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .controls {
+      display: flex;
+      align-items: end;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    label {
+      display: grid;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 650;
+    }
+
+    input,
+    select {
+      min-height: 40px;
+      border: 1px solid #c8d3df;
+      border-radius: 6px;
+      padding: 8px 10px;
+      color: var(--ink);
+      background: white;
+    }
+
+    button {
+      min-height: 40px;
+      border: 0;
+      border-radius: 6px;
+      padding: 8px 12px;
+      color: white;
+      background: var(--accent);
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    button.secondary {
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .panel {
+      border-radius: 8px;
+      padding: 16px;
+    }
+
+    .staff-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .staff-card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      display: grid;
+      gap: 10px;
+      background: #fbfdff;
+    }
+
+    .staff-card input {
+      width: 100%;
+    }
+
+    .staff-settings {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 13px;
+      margin: 0;
+    }
+
+    .summary {
+      border-radius: 8px;
+      padding: 12px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+    }
+
+    .meter {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px;
+      background: white;
+      min-width: 0;
+    }
+
+    .meter-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 750;
+    }
+
+    .bar {
+      margin-top: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #eef2f6;
+      overflow: hidden;
+    }
+
+    .bar span {
+      display: block;
+      height: 100%;
+      background: var(--accent);
+      width: 0;
+    }
+
+    .meter.over .bar span {
+      background: var(--bad);
+    }
+
+    .meter small {
+      display: block;
+      margin-top: 6px;
+      color: var(--muted);
+    }
+
+    .messages {
+      display: grid;
+      gap: 8px;
+    }
+
+    .message {
+      border-radius: 6px;
+      padding: 9px 10px;
+      font-size: 14px;
+      border: 1px solid var(--line);
+      background: white;
+    }
+
+    .message.good {
+      color: var(--good);
+      background: #e9f8f0;
+      border-color: #b7e4c7;
+    }
+
+    .message.warn {
+      color: var(--warn);
+      background: var(--warn-soft);
+      border-color: #fedf89;
+    }
+
+    .message.bad {
+      color: var(--bad);
+      background: var(--bad-soft);
+      border-color: #fecdca;
+    }
+
+    .table-wrap {
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: white;
+      max-height: 68vh;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      min-width: 760px;
+    }
+
+    th,
+    td {
+      border-bottom: 1px solid var(--line);
+      border-right: 1px solid var(--line);
+      padding: 8px;
+      text-align: left;
+      vertical-align: top;
+      font-size: 14px;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      background: #edf4f7;
+      font-size: 13px;
+      color: #334e68;
+    }
+
+    td:last-child,
+    th:last-child {
+      border-right: 0;
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .date-cell {
+      width: 92px;
+      font-weight: 750;
+      white-space: nowrap;
+    }
+
+    .weekend {
+      background: #fff8e8;
+    }
+
+    .shift-select {
+      width: 100%;
+      min-width: 140px;
+    }
+
+    .shift-meta {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 4px;
+    }
+
+    .off-list {
+      min-height: 40px;
+      border: 1px solid #c8d3df;
+      border-radius: 6px;
+      padding: 7px;
+      background: white;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      align-content: start;
+    }
+
+    .day-chip {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #eef2f6;
+      color: #334e68;
+      min-height: 26px;
+      padding: 3px 8px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .day-chip.active {
+      color: white;
+      background: #9f1239;
+      border-color: #9f1239;
+    }
+
+    @media (max-width: 980px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+
+      aside {
+        padding: 18px;
+      }
+
+      .staff-grid,
+      .summary {
+        grid-template-columns: repeat(2, minmax(150px, 1fr));
+      }
+    }
+
+    @media (max-width: 620px) {
+      main {
+        padding: 14px;
+      }
+
+      .staff-grid,
+      .summary {
+        grid-template-columns: 1fr;
+      }
+
+      .staff-settings {
+        grid-template-columns: 1fr;
+      }
+
+      .toolbar {
+        align-items: stretch;
+      }
+
+      .controls,
+      .toolbar button {
+        width: 100%;
+      }
+
+      label,
+      .controls > * {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside>
+      <div>
+        <h1>アパレル店舗<br>シフト作成</h1>
+        <p class="hint" style="color:#bcccdc;margin-top:10px;">営業時間 10:00-21:00 / 休日なし</p>
+      </div>
+      <div class="shop-info">
+        <div class="info-row"><span>早番</span><strong>10:00-16:00 / 6h</strong></div>
+        <div class="info-row"><span>遅番</span><strong>16:00-21:00 / 5h</strong></div>
+        <div class="info-row"><span>店頭人数</span><strong>各時間帯 1人</strong></div>
+        <div class="info-row"><span>人数</span><strong>最大8人まで</strong></div>
+        <div class="info-row"><span>上限</span><strong>スタッフ別に設定</strong></div>
+      </div>
+    </aside>
+
+    <main>
+      <section class="toolbar">
+        <div class="controls">
+          <label>
+            対象月
+            <input id="monthInput" type="month">
+          </label>
+          <label>
+            連勤警告
+            <select id="maxStreak">
+              <option value="4">4日以上</option>
+              <option value="5" selected>5日以上</option>
+              <option value="6">6日以上</option>
+            </select>
+          </label>
+          <label>
+            スタッフ人数
+            <select id="staffCount">
+              <option value="4" selected>4人</option>
+              <option value="5">5人</option>
+              <option value="6">6人</option>
+              <option value="7">7人</option>
+              <option value="8">8人</option>
+            </select>
+          </label>
+        </div>
+        <div class="controls">
+          <button id="generateBtn" type="button">自動作成</button>
+          <button id="downloadBtn" class="secondary" type="button">CSV出力</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>スタッフと希望休</h2>
+        <p class="hint">月の上限時間、入れるシフト、希望休をスタッフごとに設定できます。</p>
+        <div id="staffGrid" class="staff-grid" style="margin-top:12px;"></div>
+      </section>
+
+      <section id="summary" class="summary" aria-label="勤務時間合計"></section>
+      <section id="messages" class="messages" aria-live="polite"></section>
+
+      <section class="panel">
+        <h2>月間シフト表</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>日付</th>
+                <th>曜日</th>
+                <th>早番 10:00-16:00</th>
+                <th>遅番 16:00-21:00</th>
+                <th>状況</th>
+              </tr>
+            </thead>
+            <tbody id="shiftBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const SHIFT_HOURS = { early: 6, late: 5 };
+    const MIN_STAFF = 4;
+    const MAX_STAFF = 8;
+    const WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"];
+    const STAFF_NAMES = ["スタッフA", "スタッフB", "スタッフC", "スタッフD", "スタッフE", "スタッフF", "スタッフG", "スタッフH"];
+
+    let staff = Array.from({ length: MIN_STAFF }, (_, index) => createStaff(index));
+    let days = [];
+    let assignments = new Map();
+
+    const monthInput = document.getElementById("monthInput");
+    const maxStreakSelect = document.getElementById("maxStreak");
+    const staffCountSelect = document.getElementById("staffCount");
+    const staffGrid = document.getElementById("staffGrid");
+    const shiftBody = document.getElementById("shiftBody");
+    const summary = document.getElementById("summary");
+    const messages = document.getElementById("messages");
+
+    function pad(value) {
+      return String(value).padStart(2, "0");
+    }
+
+    function monthKey(date) {
+      return `${date.getFullYear()}-${pad(date.getMonth() + 1)}`;
+    }
+
+    function makeDays(value) {
+      const [year, month] = value.split("-").map(Number);
+      const last = new Date(year, month, 0).getDate();
+      return Array.from({ length: last }, (_, index) => {
+        const day = index + 1;
+        const date = new Date(year, month - 1, day);
+        return {
+          day,
+          key: `${value}-${pad(day)}`,
+          weekday: WEEKDAYS[date.getDay()],
+          isWeekend: date.getDay() === 0 || date.getDay() === 6
+        };
+      });
+    }
+
+    function createStaff(index) {
+      return {
+        id: `s${index + 1}`,
+        name: STAFF_NAMES[index] || `スタッフ${index + 1}`,
+        limit: 90,
+        availability: "both",
+        unavailable: new Set()
+      };
+    }
+
+    function setStaffCount(count) {
+      const nextCount = Math.max(MIN_STAFF, Math.min(MAX_STAFF, Number(count) || MIN_STAFF));
+      while (staff.length < nextCount) {
+        staff.push(createStaff(staff.length));
+      }
+      while (staff.length > nextCount) {
+        const removed = staff.pop();
+        for (const row of assignments.values()) {
+          if (row.early === removed.id) row.early = "";
+          if (row.late === removed.id) row.late = "";
+        }
+      }
+      staffCountSelect.value = String(nextCount);
+      autoGenerate();
+    }
+
+    function getTotals() {
+      const totals = new Map(staff.map(member => [member.id, { hours: 0, early: 0, late: 0, days: 0 }]));
+      for (const day of days) {
+        const row = assignments.get(day.key) || {};
+        for (const type of ["early", "late"]) {
+          if (!row[type]) continue;
+          const total = totals.get(row[type]);
+          total.hours += SHIFT_HOURS[type];
+          total[type] += 1;
+          total.days += 1;
+        }
+      }
+      return totals;
+    }
+
+    function workedPreviousDay(memberId, dayIndex) {
+      if (dayIndex <= 0) return false;
+      const previous = assignments.get(days[dayIndex - 1].key) || {};
+      return previous.early === memberId || previous.late === memberId;
+    }
+
+    function currentStreak(memberId, dayIndex) {
+      let streak = 0;
+      for (let i = dayIndex - 1; i >= 0; i -= 1) {
+        const row = assignments.get(days[i].key) || {};
+        if (row.early === memberId || row.late === memberId) streak += 1;
+        else break;
+      }
+      return streak;
+    }
+
+    function canWorkShift(member, shiftType) {
+      if (!member) return false;
+      return member.availability === "both" || member.availability === shiftType;
+    }
+
+    function availabilityLabel(value) {
+      if (value === "early") return "早番のみ";
+      if (value === "late") return "遅番のみ";
+      return "両方可";
+    }
+
+    function getLimit(member) {
+      const limit = Number(member.limit);
+      return Number.isFinite(limit) && limit > 0 ? limit : 0;
+    }
+
+    function pickStaff(day, dayIndex, shiftType, totals, row) {
+      const candidates = staff
+        .filter(member => !member.unavailable.has(day.day))
+        .filter(member => canWorkShift(member, shiftType))
+        .filter(member => row.early !== member.id && row.late !== member.id)
+        .filter(member => totals.get(member.id).hours + SHIFT_HOURS[shiftType] <= getLimit(member))
+        .map(member => {
+          const total = totals.get(member.id);
+          const streak = currentStreak(member.id, dayIndex);
+          const sameShiftCount = total[shiftType];
+          const workedYesterday = workedPreviousDay(member.id, dayIndex) ? 1 : 0;
+          const weekendPenalty = day.isWeekend && total.days > 0 ? total.days * 0.15 : 0;
+          return {
+            member,
+            score: total.hours * 10 + sameShiftCount * 3 + streak * 4 + workedYesterday * 2 + weekendPenalty
+          };
+        })
+        .sort((a, b) => a.score - b.score || a.member.name.localeCompare(b.member.name, "ja"));
+
+      return candidates[0]?.member.id || "";
+    }
+
+    function autoGenerate() {
+      assignments = new Map(days.map(day => [day.key, { early: "", late: "" }]));
+      const totals = getTotals();
+
+      days.forEach((day, index) => {
+        const row = assignments.get(day.key);
+        row.early = pickStaff(day, index, "early", totals, row);
+        if (row.early) {
+          totals.get(row.early).hours += SHIFT_HOURS.early;
+          totals.get(row.early).early += 1;
+          totals.get(row.early).days += 1;
+        }
+
+        row.late = pickStaff(day, index, "late", totals, row);
+        if (row.late) {
+          totals.get(row.late).hours += SHIFT_HOURS.late;
+          totals.get(row.late).late += 1;
+          totals.get(row.late).days += 1;
+        }
+      });
+
+      renderAll();
+    }
+
+    function renderStaff() {
+      staffGrid.innerHTML = "";
+      for (const member of staff) {
+        const card = document.createElement("div");
+        card.className = "staff-card";
+
+        const nameLabel = document.createElement("label");
+        nameLabel.textContent = "名前";
+        const nameInput = document.createElement("input");
+        nameInput.value = member.name;
+        nameInput.addEventListener("input", () => {
+          member.name = nameInput.value || "未入力";
+          renderAll(false);
+        });
+        nameLabel.appendChild(nameInput);
+
+        const settings = document.createElement("div");
+        settings.className = "staff-settings";
+
+        const limitLabel = document.createElement("label");
+        limitLabel.textContent = "月の上限時間";
+        const limitInput = document.createElement("input");
+        limitInput.type = "number";
+        limitInput.min = "0";
+        limitInput.step = "1";
+        limitInput.value = member.limit;
+        limitInput.addEventListener("input", () => {
+          const nextLimit = Number(limitInput.value);
+          if (Number.isFinite(nextLimit) && nextLimit >= 0) {
+            member.limit = nextLimit;
+            renderAll(false);
+          }
+        });
+        limitInput.addEventListener("change", () => {
+          member.limit = Math.max(0, Number(limitInput.value) || 0);
+          limitInput.value = member.limit;
+          autoGenerate();
+        });
+        limitLabel.appendChild(limitInput);
+
+        const availabilityLabelEl = document.createElement("label");
+        availabilityLabelEl.textContent = "入れるシフト";
+        const availabilitySelect = document.createElement("select");
+        availabilitySelect.innerHTML = `
+          <option value="both">両方可</option>
+          <option value="early">早番のみ</option>
+          <option value="late">遅番のみ</option>
+        `;
+        availabilitySelect.value = member.availability;
+        availabilitySelect.addEventListener("change", () => {
+          member.availability = availabilitySelect.value;
+          autoGenerate();
+        });
+        availabilityLabelEl.appendChild(availabilitySelect);
+        settings.append(limitLabel, availabilityLabelEl);
+
+        const offTitle = document.createElement("h3");
+        offTitle.textContent = "希望休";
+        const offList = document.createElement("div");
+        offList.className = "off-list";
+
+        for (const day of days) {
+          const chip = document.createElement("button");
+          chip.type = "button";
+          chip.className = `day-chip${member.unavailable.has(day.day) ? " active" : ""}`;
+          chip.textContent = `${day.day}`;
+          chip.title = `${day.day}日を希望休にする`;
+          chip.addEventListener("click", () => {
+            if (member.unavailable.has(day.day)) member.unavailable.delete(day.day);
+            else member.unavailable.add(day.day);
+            autoGenerate();
+          });
+          offList.appendChild(chip);
+        }
+
+        card.append(nameLabel, settings, offTitle, offList);
+        staffGrid.appendChild(card);
+      }
+    }
+
+    function renderSummary() {
+      const totals = getTotals();
+      summary.innerHTML = "";
+      for (const member of staff) {
+        const total = totals.get(member.id);
+        const limit = getLimit(member);
+        const meter = document.createElement("div");
+        meter.className = `meter${total.hours > limit ? " over" : ""}`;
+        const percentage = limit > 0 ? Math.min(100, Math.round((total.hours / limit) * 100)) : 100;
+        meter.innerHTML = `
+          <div class="meter-head"><span>${escapeHtml(member.name)}</span><span>${total.hours}h</span></div>
+          <div class="bar"><span style="width:${percentage}%"></span></div>
+          <small>早番 ${total.early}回 / 遅番 ${total.late}回 / 上限 ${limit}h / ${availabilityLabel(member.availability)}</small>
+        `;
+        summary.appendChild(meter);
+      }
+    }
+
+    function renderMessages() {
+      const totals = getTotals();
+      const notes = [];
+      const requiredHours = days.length * (SHIFT_HOURS.early + SHIFT_HOURS.late);
+      const capacity = staff.reduce((sum, member) => sum + getLimit(member), 0);
+
+      if (requiredHours > capacity) {
+        notes.push({ type: "bad", text: `必要時間 ${requiredHours}h に対して上限合計が ${capacity}h のため、この人数では足りません。` });
+      }
+
+      const earlyCapacity = staff
+        .filter(member => canWorkShift(member, "early"))
+        .reduce((sum, member) => sum + getLimit(member), 0);
+      const lateCapacity = staff
+        .filter(member => canWorkShift(member, "late"))
+        .reduce((sum, member) => sum + getLimit(member), 0);
+      if (earlyCapacity < days.length * SHIFT_HOURS.early) {
+        notes.push({ type: "bad", text: `早番に入れるスタッフの上限合計が不足しています。必要 ${days.length * SHIFT_HOURS.early}h / 設定 ${earlyCapacity}h です。` });
+      }
+      if (lateCapacity < days.length * SHIFT_HOURS.late) {
+        notes.push({ type: "bad", text: `遅番に入れるスタッフの上限合計が不足しています。必要 ${days.length * SHIFT_HOURS.late}h / 設定 ${lateCapacity}h です。` });
+      }
+
+      for (const member of staff) {
+        const total = totals.get(member.id);
+        const limit = getLimit(member);
+        if (total.hours > limit) {
+          notes.push({ type: "bad", text: `${member.name} が月の上限 ${limit}h を超えています。` });
+        }
+      }
+
+      let blankCount = 0;
+      for (const day of days) {
+        const row = assignments.get(day.key) || {};
+        if (!row.early) blankCount += 1;
+        if (!row.late) blankCount += 1;
+      }
+      if (blankCount > 0) {
+        notes.push({ type: "bad", text: `未配置の枠が ${blankCount} 件あります。希望休、月の上限時間、入れるシフトを確認してください。` });
+      }
+
+      const maxStreak = Number(maxStreakSelect.value);
+      for (const member of staff) {
+        let streak = 0;
+        let longest = 0;
+        for (const day of days) {
+          const row = assignments.get(day.key) || {};
+          if (row.early === member.id || row.late === member.id) {
+            streak += 1;
+            longest = Math.max(longest, streak);
+          } else {
+            streak = 0;
+          }
+        }
+        if (longest >= maxStreak) {
+          notes.push({ type: "warn", text: `${member.name} に ${longest}連勤があります。` });
+        }
+      }
+
+      if (notes.length === 0) {
+        notes.push({ type: "good", text: "全日程で早番・遅番が入り、全員が設定した月上限時間以内です。" });
+      }
+
+      messages.innerHTML = "";
+      for (const note of notes) {
+        const div = document.createElement("div");
+        div.className = `message ${note.type}`;
+        div.textContent = note.text;
+        messages.appendChild(div);
+      }
+    }
+
+    function renderTable() {
+      shiftBody.innerHTML = "";
+      for (const day of days) {
+        const row = assignments.get(day.key) || { early: "", late: "" };
+        const tr = document.createElement("tr");
+        if (day.isWeekend) tr.className = "weekend";
+
+        const dateTd = document.createElement("td");
+        dateTd.className = "date-cell";
+        dateTd.textContent = `${day.day}日`;
+
+        const weekTd = document.createElement("td");
+        weekTd.textContent = day.weekday;
+
+        const earlyTd = document.createElement("td");
+        earlyTd.appendChild(makeSelect(day.key, "early", row.early));
+        earlyTd.insertAdjacentHTML("beforeend", '<span class="shift-meta">6時間</span>');
+
+        const lateTd = document.createElement("td");
+        lateTd.appendChild(makeSelect(day.key, "late", row.late));
+        lateTd.insertAdjacentHTML("beforeend", '<span class="shift-meta">5時間</span>');
+
+        const statusTd = document.createElement("td");
+        const status = [];
+        if (!row.early) status.push("早番未配置");
+        if (!row.late) status.push("遅番未配置");
+        if (row.early && row.late && row.early === row.late) status.push("同日重複");
+        if (row.early && !canWorkShift(staff.find(member => member.id === row.early), "early")) status.push("早番不可");
+        if (row.late && !canWorkShift(staff.find(member => member.id === row.late), "late")) status.push("遅番不可");
+        statusTd.textContent = status.length ? status.join(" / ") : "OK";
+
+        tr.append(dateTd, weekTd, earlyTd, lateTd, statusTd);
+        shiftBody.appendChild(tr);
+      }
+    }
+
+    function makeSelect(dayKey, type, value) {
+      const select = document.createElement("select");
+      select.className = "shift-select";
+      select.value = value;
+      select.innerHTML = `<option value="">未配置</option>${staff.map(member => {
+        const disabledText = canWorkShift(member, type) ? "" : "（勤務不可）";
+        return `<option value="${member.id}">${escapeHtml(member.name)}${disabledText}</option>`;
+      }).join("")}`;
+      select.value = value;
+      select.addEventListener("change", () => {
+        const row = assignments.get(dayKey) || { early: "", late: "" };
+        row[type] = select.value;
+        assignments.set(dayKey, row);
+        renderAll(false);
+      });
+      return select;
+    }
+
+    function renderAll(includeStaff = true) {
+      if (includeStaff) renderStaff();
+      renderSummary();
+      renderMessages();
+      renderTable();
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function downloadCsv() {
+      const header = ["日付", "曜日", "早番 10:00-16:00", "遅番 16:00-21:00"];
+      const rows = days.map(day => {
+        const row = assignments.get(day.key) || {};
+        const early = staff.find(member => member.id === row.early)?.name || "";
+        const late = staff.find(member => member.id === row.late)?.name || "";
+        return [day.key, day.weekday, early, late];
+      });
+      const csv = [header, ...rows]
+        .map(cols => cols.map(col => `"${String(col).replaceAll('"', '""')}"`).join(","))
+        .join("\n");
+      const blob = new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `shift-${monthInput.value}.csv`;
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function resetMonth() {
+      days = makeDays(monthInput.value);
+      for (const member of staff) {
+        member.unavailable = new Set([...member.unavailable].filter(day => day <= days.length));
+      }
+      autoGenerate();
+    }
+
+    monthInput.value = monthKey(new Date());
+    days = makeDays(monthInput.value);
+    document.getElementById("generateBtn").addEventListener("click", autoGenerate);
+    document.getElementById("downloadBtn").addEventListener("click", downloadCsv);
+    monthInput.addEventListener("change", resetMonth);
+    maxStreakSelect.addEventListener("change", () => renderAll(false));
+    staffCountSelect.addEventListener("change", () => setStaffCount(staffCountSelect.value));
+    autoGenerate();
+  </script>
+</body>
+</html>
